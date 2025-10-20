@@ -1,0 +1,378 @@
+-- Dark Angel Script
+-- Criador: by Dark Angel
+-- Versão: 1.0
+-- Sistema de Key Ativado
+
+local DarkAngel = {}
+DarkAngel.Version = "1.0"
+DarkAngel.Creator = "Dark Angel"
+
+-- Sistema de Keys
+local KeySystem = {
+    Enabled = true,
+    Keys = {
+        "DARKANGEL2025",
+        "DARKANGELRP",
+        "BYDARKANGELKEY",
+        "RECOILRP2025"
+    },
+    CurrentKey = "",
+    Validated = false
+}
+
+-- Configurações
+local Config = {
+    Aimbot = {
+        Enabled = false,
+        FOV = 100,
+        Smoothness = 5,
+        TargetPart = "Head",
+        VisibleCheck = true,
+        TeamCheck = true
+    },
+    ESP = {
+        Enabled = false,
+        ShowName = true,
+        ShowDistance = true,
+        ShowHealth = true,
+        TeamCheck = true,
+        Color = Color3.fromRGB(255, 0, 0)
+    },
+    WallCheck = {
+        Enabled = true
+    }
+}
+
+-- Serviços
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+-- Variáveis globais
+local ESPObjects = {}
+local AimbotTarget = nil
+
+-- Interface de Key
+function KeySystem:CreateGUI()
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DarkAngelKeySystem"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Parent = game.CoreGui
+    
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = "MainFrame"
+    MainFrame.Size = UDim2.new(0, 400, 0, 250)
+    MainFrame.Position = UDim2.new(0.5, -200, 0.5, -125)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Parent = ScreenGui
+    
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 10)
+    UICorner.Parent = MainFrame
+    
+    local Title = Instance.new("TextLabel")
+    Title.Name = "Title"
+    Title.Size = UDim2.new(1, 0, 0, 50)
+    Title.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    Title.BorderSizePixel = 0
+    Title.Font = Enum.Font.SourceSansBold
+    Title.Text = "🔥 DARK ANGEL KEY SYSTEM 🔥"
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.TextSize = 20
+    Title.Parent = MainFrame
+    
+    local TitleCorner = Instance.new("UICorner")
+    TitleCorner.CornerRadius = UDim.new(0, 10)
+    TitleCorner.Parent = Title
+    
+    local CreatorLabel = Instance.new("TextLabel")
+    CreatorLabel.Name = "Creator"
+    CreatorLabel.Size = UDim2.new(1, -20, 0, 30)
+    CreatorLabel.Position = UDim2.new(0, 10, 0, 60)
+    CreatorLabel.BackgroundTransparency = 1
+    CreatorLabel.Font = Enum.Font.SourceSans
+    CreatorLabel.Text = "Criador: by Dark Angel"
+    CreatorLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+    CreatorLabel.TextSize = 14
+    CreatorLabel.Parent = MainFrame
+    
+    local InfoLabel = Instance.new("TextLabel")
+    InfoLabel.Name = "Info"
+    InfoLabel.Size = UDim2.new(1, -20, 0, 30)
+    InfoLabel.Position = UDim2.new(0, 10, 0, 90)
+    InfoLabel.BackgroundTransparency = 1
+    InfoLabel.Font = Enum.Font.SourceSans
+    InfoLabel.Text = "Digite a key para ativar o script"
+    InfoLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+    InfoLabel.TextSize = 12
+    InfoLabel.Parent = MainFrame
+    
+    local KeyInput = Instance.new("TextBox")
+    KeyInput.Name = "KeyInput"
+    KeyInput.Size = UDim2.new(1, -40, 0, 40)
+    KeyInput.Position = UDim2.new(0, 20, 0, 130)
+    KeyInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    KeyInput.BorderSizePixel = 0
+    KeyInput.Font = Enum.Font.SourceSans
+    KeyInput.PlaceholderText = "Digite a key aqui..."
+    KeyInput.Text = ""
+    KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+    KeyInput.TextSize = 14
+    KeyInput.Parent = MainFrame
+    
+    local KeyCorner = Instance.new("UICorner")
+    KeyCorner.CornerRadius = UDim.new(0, 5)
+    KeyCorner.Parent = KeyInput
+    
+    local ValidateButton = Instance.new("TextButton")
+    ValidateButton.Name = "ValidateButton"
+    ValidateButton.Size = UDim2.new(0, 150, 0, 40)
+    ValidateButton.Position = UDim2.new(0.5, -75, 0, 190)
+    ValidateButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    ValidateButton.BorderSizePixel = 0
+    ValidateButton.Font = Enum.Font.SourceSansBold
+    ValidateButton.Text = "VALIDAR KEY"
+    ValidateButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ValidateButton.TextSize = 16
+    ValidateButton.Parent = MainFrame
+    
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0, 5)
+    ButtonCorner.Parent = ValidateButton
+    
+    ValidateButton.MouseButton1Click:Connect(function()
+        local inputKey = KeyInput.Text
+        if self:ValidateKey(inputKey) then
+            InfoLabel.Text = "✅ KEY VÁLIDA! Carregando script..."
+            InfoLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+            wait(1)
+            ScreenGui:Destroy()
+            DarkAngel:Initialize()
+        else
+            InfoLabel.Text = "❌ KEY INVÁLIDA! Tente novamente."
+            InfoLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+            KeyInput.Text = ""
+        end
+    end)
+    
+    return ScreenGui
+end
+
+function KeySystem:ValidateKey(key)
+    for _, validKey in pairs(self.Keys) do
+        if key == validKey then
+            self.Validated = true
+            self.CurrentKey = key
+            return true
+        end
+    end
+    return false
+end
+
+-- Funções Auxiliares
+local function GetDistance(point1, point2)
+    return (point1 - point2).Magnitude
+end
+
+local function IsVisible(targetPart)
+    if not Config.WallCheck.Enabled then return true end
+    
+    local ray = Ray.new(Camera.CFrame.Position, (targetPart.Position - Camera.CFrame.Position).Unit * 500)
+    local part, position = workspace:FindPartOnRayWithIgnoreList(ray, {LocalPlayer.Character, Camera})
+    
+    if part then
+        return part:IsDescendantOf(targetPart.Parent)
+    end
+    return false
+end
+
+local function IsTeamMate(player)
+    if not Config.Aimbot.TeamCheck then return false end
+    return player.Team == LocalPlayer.Team
+end
+
+-- Sistema de Aimbot
+function DarkAngel:GetClosestPlayer()
+    local closestPlayer = nil
+    local shortestDistance = math.huge
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild(Config.Aimbot.TargetPart) then
+            if not IsTeamMate(player) then
+                local targetPart = player.Character[Config.Aimbot.TargetPart]
+                local screenPoint, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
+                
+                if onScreen then
+                    local mousePos = UserInputService:GetMouseLocation()
+                    local distance = GetDistance(Vector2.new(screenPoint.X, screenPoint.Y), mousePos)
+                    
+                    if distance < Config.Aimbot.FOV and distance < shortestDistance then
+                        if Config.Aimbot.VisibleCheck then
+                            if IsVisible(targetPart) then
+                                closestPlayer = player
+                                shortestDistance = distance
+                            end
+                        else
+                            closestPlayer = player
+                            shortestDistance = distance
+                        end
+                    end
+                end
+            end
+        end
+    end
+    
+    return closestPlayer
+end
+
+function DarkAngel:Aimbot()
+    if Config.Aimbot.Enabled then
+        AimbotTarget = self:GetClosestPlayer()
+        
+        if AimbotTarget and AimbotTarget.Character and AimbotTarget.Character:FindFirstChild(Config.Aimbot.TargetPart) then
+            local targetPart = AimbotTarget.Character[Config.Aimbot.TargetPart]
+            local targetPos = Camera:WorldToViewportPoint(targetPart.Position)
+            local mousePos = UserInputService:GetMouseLocation()
+            
+            local deltaX = (targetPos.X - mousePos.X) / Config.Aimbot.Smoothness
+            local deltaY = (targetPos.Y - mousePos.Y) / Config.Aimbot.Smoothness
+            
+            mousemoverel(deltaX, deltaY)
+        end
+    end
+end
+
+-- Sistema de ESP
+function DarkAngel:CreateESP(player)
+    if ESPObjects[player] then
+        self:RemoveESP(player)
+    end
+    
+    local espFolder = Instance.new("Folder")
+    espFolder.Name = "DarkAngel_ESP"
+    espFolder.Parent = game.CoreGui
+    
+    ESPObjects[player] = espFolder
+    
+    local function UpdateESP()
+        if not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then return end
+        
+        for _, child in pairs(espFolder:GetChildren()) do
+            child:Destroy()
+        end
+        
+        local hrp = player.Character.HumanoidRootPart
+        local screenPos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
+        
+        if onScreen and Config.ESP.Enabled then
+            local distance = GetDistance(Camera.CFrame.Position, hrp.Position)
+            
+            if Config.ESP.ShowName then
+                local nameLabel = Instance.new("TextLabel")
+                nameLabel.Text = player.Name
+                nameLabel.TextColor3 = Config.ESP.Color
+                nameLabel.BackgroundTransparency = 1
+                nameLabel.Size = UDim2.new(0, 100, 0, 20)
+                nameLabel.Position = UDim2.new(0, screenPos.X - 50, 0, screenPos.Y - 50)
+                nameLabel.Font = Enum.Font.SourceSansBold
+                nameLabel.TextSize = 14
+                nameLabel.Parent = espFolder
+            end
+            
+            if Config.ESP.ShowDistance then
+                local distLabel = Instance.new("TextLabel")
+                distLabel.Text = string.format("%.1f studs", distance)
+                distLabel.TextColor3 = Config.ESP.Color
+                distLabel.BackgroundTransparency = 1
+                distLabel.Size = UDim2.new(0, 100, 0, 20)
+                distLabel.Position = UDim2.new(0, screenPos.X - 50, 0, screenPos.Y - 30)
+                distLabel.Font = Enum.Font.SourceSans
+                distLabel.TextSize = 12
+                distLabel.Parent = espFolder
+            end
+            
+            if Config.ESP.ShowHealth and player.Character:FindFirstChild("Humanoid") then
+                local humanoid = player.Character.Humanoid
+                local healthLabel = Instance.new("TextLabel")
+                healthLabel.Text = string.format("HP: %.0f/%.0f", humanoid.Health, humanoid.MaxHealth)
+                healthLabel.TextColor3 = Config.ESP.Color
+                healthLabel.BackgroundTransparency = 1
+                healthLabel.Size = UDim2.new(0, 100, 0, 20)
+                healthLabel.Position = UDim2.new(0, screenPos.X - 50, 0, screenPos.Y + 30)
+                healthLabel.Font = Enum.Font.SourceSans
+                healthLabel.TextSize = 12
+                healthLabel.Parent = espFolder
+            end
+        end
+    end
+    
+    RunService.RenderStepped:Connect(UpdateESP)
+end
+
+function DarkAngel:RemoveESP(player)
+    if ESPObjects[player] then
+        ESPObjects[player]:Destroy()
+        ESPObjects[player] = nil
+    end
+end
+
+-- Inicialização
+function DarkAngel:Initialize()
+    print("=================================")
+    print("Dark Angel Script Carregado!")
+    print("Criador: by Dark Angel")
+    print("Versão: " .. self.Version)
+    print("Key Ativa: " .. KeySystem.CurrentKey)
+    print("=================================")
+    print("")
+    print("Comandos:")
+    print("F1 - Toggle Aimbot")
+    print("F2 - Toggle ESP")
+    print("F3 - Toggle WallCheck")
+    print("=================================")
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            self:CreateESP(player)
+        end
+    end
+    
+    Players.PlayerAdded:Connect(function(player)
+        self:CreateESP(player)
+    end)
+    
+    Players.PlayerRemoving:Connect(function(player)
+        self:RemoveESP(player)
+    end)
+    
+    RunService.RenderStepped:Connect(function()
+        self:Aimbot()
+    end)
+    
+    UserInputService.InputBegan:Connect(function(input, processed)
+        if not processed then
+            if input.KeyCode == Enum.KeyCode.F1 then
+                Config.Aimbot.Enabled = not Config.Aimbot.Enabled
+                print("Aimbot: " .. (Config.Aimbot.Enabled and "ON" or "OFF"))
+            elseif input.KeyCode == Enum.KeyCode.F2 then
+                Config.ESP.Enabled = not Config.ESP.Enabled
+                print("ESP: " .. (Config.ESP.Enabled and "ON" or "OFF"))
+            elseif input.KeyCode == Enum.KeyCode.F3 then
+                Config.WallCheck.Enabled = not Config.WallCheck.Enabled
+                print("WallCheck: " .. (Config.WallCheck.Enabled and "ON" or "OFF"))
+            end
+        end
+    end)
+end
+
+-- Executar Sistema de Key
+if KeySystem.Enabled then
+    KeySystem:CreateGUI()
+else
+    DarkAngel:Initialize()
+end
+
+return DarkAngel
